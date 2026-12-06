@@ -1,0 +1,16 @@
+{
+  "name": "Vesper",
+  "short_name": "Vesper",
+  "description": "Your Vesper assistant, files and PC controls, from your phone.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0720",
+  "theme_color": "#0b0720",
+  "icons": [
+    { "src": "star-icon.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "star-icon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "star-icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

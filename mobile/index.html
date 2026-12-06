@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#0b0720">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob: https:; connect-src 'self' ws: wss:; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'">
+  <title>Vesper</title>
+  <link rel="icon" type="image/png" href="star-icon.png">
+  <!-- Installable: on iPhone, Safari → Share → Add to Home Screen; on Android,
+       Chrome's "Install app". It then opens full screen, with its own icon. -->
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="star-icon-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Vesper">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Pairing: shown until this phone holds a token. -->
+  <section id="pair" class="screen" hidden>
+    <div class="reactor small"><i></i><i></i><i></i><b></b></div>
+    <h1>VESPER</h1>
+    <p class="sub">Pair this phone</p>
+    <p class="help">On the PC, press the phone button in the bottom-right corner of the dashboard and type the code shown there.</p>
+    <form id="pair-form">
+      <input id="pair-code" inputmode="numeric" autocomplete="off" maxlength="9" placeholder="0000 0000" aria-label="Pairing code">
+      <button type="submit" class="btn primary">Pair</button>
+    </form>
+    <p id="pair-error" class="error" role="alert"></p>
+  </section>
+
+  <section id="main" class="screen" hidden>
+    <header class="top">
+      <div class="brand">VESPER</div>
+      <div class="link" id="link"><b></b><span>Connecting</span></div>
+    </header>
+
+    <!-- Assistant -->
+    <div class="view" id="v-chat">
+      <div class="stage">
+        <div class="reactor" id="reactor"><i></i><i></i><i></i><b></b></div>
+        <div class="state" id="state">Online</div>
+        <div class="gauges" id="gauges"></div>
+      </div>
+      <div class="log" id="log" aria-live="polite"></div>
+      <form class="ask" id="ask-form">
+        <button type="button" class="mic" id="mic" aria-label="Talk">
+          <svg viewBox="0 0 24 24"><rect x="8.6" y="2.6" width="6.8" height="11.6" rx="3.4"/><path d="M5.2 11.2a6.8 6.8 0 0 0 13.6 0M12 18v3.4M8.4 21.4h7.2"/></svg>
+        </button>
+        <input id="ask" type="text" autocomplete="off" maxlength="2000" placeholder="Ask or tell VESPER" aria-label="Message">
+        <button type="submit" class="send" aria-label="Send">
+          <svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+        </button>
+      </form>
+    </div>
+
+    <!-- Files -->
+    <div class="view" id="v-files" hidden>
+      <div class="crumbs" id="crumbs"></div>
+      <div class="list" id="files"></div>
+      <div class="bar">
+        <button type="button" class="btn" id="up-btn">Upload here</button>
+        <button type="button" class="btn" id="mk-btn">New folder</button>
+        <input type="file" id="up-input" multiple hidden>
+      </div>
+    </div>
+
+    <!-- Control -->
+    <div class="view" id="v-control" hidden>
+      <h2>Controls</h2>
+      <div class="tiles" id="tiles"></div>
+      <h2>Open windows <button type="button" class="mini" id="win-refresh">Refresh</button></h2>
+      <div class="list short" id="windows"></div>
+      <h2>Applications</h2>
+      <input id="app-search" class="search" type="search" placeholder="Search apps" aria-label="Search apps">
+      <div class="apps" id="apps"></div>
+    </div>
+
+    <nav class="tabs" id="tabs">
+      <button type="button" data-view="chat" class="on">Assistant</button>
+      <button type="button" data-view="files">Files</button>
+      <button type="button" data-view="control">Control</button>
+    </nav>
+  </section>
+
+  <!-- A written answer, a preview, or a file's actions. -->
+  <div id="sheet" class="sheet" hidden>
+    <div class="sheet-card">
+      <header><span id="sheet-title"></span><button type="button" id="sheet-close" aria-label="Close">×</button></header>
+      <div id="sheet-body" class="sheet-body"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>
