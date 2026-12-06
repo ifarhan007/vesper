@@ -1,0 +1,698 @@
+/* ===========================================================================
+   Dashboard, second layer — the pieces that make it a shell for the machine
+   rather than a picture of one: the launchpad, the command bar, the power
+   controls, and the finish on top of the frame in dashboard.css.
+
+   Loaded after dashboard.css and written as refinements of it, so that file
+   still describes the layout and this one describes the feel.
+   =========================================================================== */
+
+/* ---------------------------------------------------------------- backdrop */
+
+/* A faint engineering grid that fades out toward the middle, so the reactor
+   sits in clear space and the panels sit on something. */
+.dash::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(color-mix(in srgb, var(--dash) 7%, transparent) 1px, transparent 1px) 0 0 / 3.2em 3.2em,
+    linear-gradient(90deg, color-mix(in srgb, var(--dash) 7%, transparent) 1px, transparent 1px) 0 0 / 3.2em 3.2em;
+  -webkit-mask-image: radial-gradient(ellipse 46% 52% at 50% 46%, transparent 55%, #000 100%);
+  mask-image: radial-gradient(ellipse 46% 52% at 50% 46%, transparent 55%, #000 100%);
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+/* A soft pool of light behind the reactor, tinted by what he is doing. */
+.dash::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: var(--core-y);
+  width: 86vh;
+  height: 86vh;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 16%, transparent), transparent 62%);
+  transition: background 800ms ease;
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------------ bezel */
+
+.dash-reticle {
+  position: absolute;
+  left: 50%;
+  top: var(--core-y);
+  /* Just outside the reactor's rim, and never wider than the gap between the
+     two columns. */
+  width: min(68vh, calc(100vw - 2 * var(--col-w) - 5em));
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  overflow: visible;
+  pointer-events: none;
+}
+.dash-reticle path {
+  fill: none;
+  stroke: var(--dash);
+  stroke-width: 0.5;
+  vector-effect: non-scaling-stroke;
+}
+.rt-ticks {
+  opacity: 0.55;
+  transform-origin: 0 0;
+  animation: rtTurn 240s linear infinite;
+}
+.rt-ticks .rt-major { stroke-width: 1.4; opacity: 1 }
+.rt-arcs {
+  transform-origin: 0 0;
+  animation: rtTurn 60s linear infinite reverse;
+  filter: drop-shadow(0 0 4px var(--dash-glow));
+}
+.rt-arcs path {
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  transition: stroke 600ms ease;
+}
+.rt-marks path { stroke: var(--dash-hi); stroke-width: 1.2; opacity: 0.8 }
+@keyframes rtTurn {
+  to { transform: rotate(360deg) }
+}
+
+/* ------------------------------------------------------------ command bar */
+
+.dash-wave { bottom: calc(var(--edge) + var(--bar-h) + 4.9em) }
+
+.dash-cmd {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--edge) + var(--bar-h) + 1em);
+  transform: translateX(-50%);
+  width: min(34vw, 34em);
+  height: 3em;
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  padding: 0 0.5em 0 1.1em;
+  border: 1px solid var(--dash-line);
+  border-radius: 1.5em;
+  background: rgba(13, 2, 26, 0.82);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--dash) 16%, transparent), inset 0 0 18px var(--dash-soft);
+  backdrop-filter: blur(6px);
+  pointer-events: auto;
+  transition: border-color 200ms ease, box-shadow 200ms ease;
+}
+.dash-cmd:focus-within {
+  border-color: var(--dash);
+  box-shadow: 0 0 30px color-mix(in srgb, var(--dash) 40%, transparent), inset 0 0 18px var(--dash-soft);
+}
+.dash-cmd[data-busy='1'] { border-color: var(--accent) }
+.dash-cmd-prompt {
+  font-weight: 600;
+  color: var(--dash);
+  opacity: 0.9;
+}
+.dash-cmd input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: #f2eaff;
+  font: inherit;
+  font-size: 1.04em;
+  letter-spacing: 0.03em;
+  text-transform: none;
+  caret-color: var(--dash);
+}
+.dash-cmd input::placeholder {
+  color: var(--dash-hi);
+  opacity: 0.5;
+  letter-spacing: 0.08em;
+}
+.dash-cmd button {
+  flex: none;
+  width: 2.2em;
+  height: 2.2em;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--dash-line);
+  border-radius: 50%;
+  background: var(--dash-soft);
+  color: var(--dash);
+  font: inherit;
+  cursor: pointer;
+  transition: background 160ms ease, color 160ms ease;
+}
+.dash-cmd button .ico { font-size: 1.15em }
+.dash-cmd button:hover,
+.dash-cmd button:focus-visible {
+  outline: none;
+  background: var(--dash);
+  color: #120B2E;
+}
+
+/* ---------------------------------------------------------------- panels */
+
+/* A sheen across the top edge and a rule under the title: the two details
+   that make a flat rectangle read as a lit pane of glass. */
+.dp-frame::after {
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--dash) 11%, transparent), transparent 22%),
+    linear-gradient(160deg, rgba(30, 18, 66, 0.95), rgba(16, 10, 38, 0.97));
+}
+.dp-head::after {
+  content: '';
+  position: absolute;
+  left: 1.3em;
+  right: 1.1em;
+  bottom: -0.1em;
+  height: 1px;
+  background: linear-gradient(90deg, var(--dash-line), transparent 70%);
+  opacity: 0.6;
+}
+.dp-rule { display: none }
+.dp-chev {
+  width: 0.34em;
+  height: 1em;
+  overflow: hidden;
+  color: transparent;
+  background: var(--dash);
+  box-shadow: 0 0 8px var(--dash);
+}
+.dp-body { padding-top: 0.8em }
+.dp { animation: dpIn 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both }
+.dash-right .dp { --from: 2em }
+.dp:nth-child(2) { animation-delay: 90ms }
+.dp:nth-child(3) { animation-delay: 180ms }
+@keyframes dpIn {
+  from { opacity: 0; transform: translateX(var(--from, -2em)) }
+}
+
+/* -- overview: five rows now ---------------------------------------------- */
+
+.dash-overview { flex: 1.4 1 0 }
+.do-rows { gap: 0.58em 0.8em }
+
+/* -- launchpad ------------------------------------------------------------ */
+
+.dash-quick-wide { flex: 1.55 1 0 }
+.dash-quick-wide .dq-grid {
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 0.65em;
+}
+.dash-quick-wide .dq-tile {
+  gap: 0.45em;
+  padding: 0.2em;
+}
+.dash-quick-wide .dq-tile .ico { font-size: 2.3em }
+.dq-tile {
+  border-radius: 0.5em;
+  position: relative;
+}
+.dq-tile:hover { transform: translateY(-1px) }
+.dq-tile:active { transform: translateY(0) }
+
+/* -- processes: each row carries its share of the heaviest one ----------- */
+
+.dpr-list li {
+  position: relative;
+  padding-bottom: 0.3em;
+}
+.dpr-list li::after {
+  content: '';
+  position: absolute;
+  left: 2.6em;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--dash) var(--share, 0%), var(--dash-soft) var(--share, 0%));
+  opacity: 0.75;
+  transition: background 600ms ease;
+}
+
+/* ------------------------------------------------------------- power bar */
+
+.dash-bottom { grid-template-columns: 21% 1fr 36% }
+.db-tag {
+  gap: 0.9em;
+  pointer-events: auto;
+}
+.db-tag-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-right: 0.4em;
+  opacity: 0.85;
+}
+.db-power {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+}
+.db-pbtn {
+  flex: none;
+  height: 2.3em;
+  min-width: 2.3em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  padding: 0 0.55em;
+  border: 1px solid var(--dash-line);
+  border-radius: 0.5em;
+  background: color-mix(in srgb, var(--dash) 8%, transparent);
+  color: var(--dash);
+  font: inherit;
+  font-size: 0.92em;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+.db-pbtn .ico { font-size: 1.3em }
+.db-pbtn:hover,
+.db-pbtn:focus-visible {
+  outline: none;
+  background: color-mix(in srgb, var(--dash) 24%, transparent);
+  color: #f2eaff;
+}
+.db-pbtn[data-armed='1'],
+.db-pbtn-cancel {
+  border-color: #ffb547;
+  background: color-mix(in srgb, #ffb547 18%, transparent);
+  color: #ffd9a0;
+  animation: pbArm 900ms ease-in-out infinite;
+}
+@keyframes pbArm {
+  50% { box-shadow: 0 0 16px color-mix(in srgb, #ffb547 55%, transparent) }
+}
+.db-power-note {
+  font-size: 0.86em;
+  color: #ffd9a0;
+  white-space: nowrap;
+}
+
+/* ===========================================================================
+   Third layer — the layout from the reference drawing: gauges in the
+   overview, a status table with a traffic chart, a clock for four cities, a
+   lit pedestal under the reactor.
+   =========================================================================== */
+
+/* -- title bar: the house name and its motto ------------------------------- */
+
+.dt-left {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+  min-width: 0;
+}
+.dt-org {
+  display: flex;
+  align-items: center;
+  gap: 0.9em;
+  font-size: 1.3em;
+  font-weight: 700;
+  font-style: italic;
+  letter-spacing: 0.08em;
+  color: #f2eaff;
+  white-space: nowrap;
+  text-shadow: 0 0 14px var(--dash-glow);
+}
+.dt-org .db-slashes i { height: 1em; width: 0.42em }
+.dt-motto {
+  font-size: 0.68em;
+  letter-spacing: 0.3em;
+  color: var(--dash-hi);
+  opacity: 0.8;
+  white-space: nowrap;
+}
+
+/* -- overview: three gauges and the link ----------------------------------- */
+
+.dash-overview { flex: 1.25 1 0 }
+.ov-grid {
+  height: 100%;
+  display: grid;
+  grid-template-columns: auto auto 1fr auto;
+  align-items: center;
+  gap: 0.3em 1.3em;
+  padding: 0 0.7em;
+  font-size: 1.06em;
+}
+.ov-grid > .ico {
+  font-size: 1.9em;
+  filter: drop-shadow(0 0 6px var(--dash-glow));
+}
+.ov-k {
+  color: var(--dash-hi);
+  white-space: nowrap;
+}
+.ov-v {
+  min-width: 2.8em;
+  text-align: right;
+  font-size: 1.1em;
+  color: #f2eaff;
+}
+.ov-net {
+  grid-column: 3 / 5;
+  display: flex;
+  gap: 1.5em;
+  text-transform: none;
+  letter-spacing: 0.04em;
+  color: #f2eaff;
+  white-space: nowrap;
+}
+.ov-net > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+}
+.ov-net .ico {
+  color: var(--dash);
+  stroke-width: 2.4;
+}
+
+/* -- quick access: the shutdown tile while armed --------------------------- */
+
+.dq-tile[data-alert='1'] {
+  border-color: #ffb547;
+  background: color-mix(in srgb, #ffb547 18%, transparent);
+  color: #ffd9a0;
+  animation: pbArm 900ms ease-in-out infinite;
+}
+.dq-tile[data-alert='1'] span { color: #ffd9a0 }
+
+/* -- voice: the trace sits in the panel, above the words ------------------- */
+
+.dv-side {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3em;
+  min-width: 0;
+  min-height: 0;
+  padding-left: 1.5em;
+  border-left: 1px solid var(--dash-line);
+}
+.dv-side .dv-text {
+  flex: 1;
+  padding-left: 0;
+  border-left: 0;
+  /* Centred when it fits, and scrolled from the top — not clipped at both
+     ends — when it does not. */
+  justify-content: flex-start;
+}
+.dv-side .dv-text > :first-child { margin-top: auto }
+.dv-side .dv-text > :last-child { margin-bottom: auto }
+.dv-side .dv-line { font-size: 1.14em; line-height: 1.4 }
+.dv-side .dash-wave {
+  position: static;
+  flex: none;
+  transform: none;
+  width: 100%;
+  height: 2.2em;
+}
+.dash-voice { flex: 1.3 1 0 }
+.dash-quick-wide { flex: 1.4 1 0 }
+
+/* -- system status: a table, then the traffic chart ------------------------ */
+
+.dash-status { flex: 1.3 1 0 }
+.dash-status .dp-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+}
+.ds-rows {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.2em 1em;
+  padding: 0 0.5em;
+  font-size: 1.04em;
+}
+.ds-rows > .ico { font-size: 1.4em }
+.ds-rows .ds-v {
+  font-size: 1.08em;
+  color: #f2eaff;
+  font-variant-numeric: tabular-nums;
+}
+.ds-plain { text-transform: none }
+.ds-live {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.6em;
+  color: var(--dash-bad) !important;
+}
+.ds-live[data-on='1'] { color: var(--dash-ok) !important }
+.ds-live b,
+.dash-state b,
+.db-conn b {
+  width: 0.55em;
+  height: 0.55em;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 8px currentColor;
+}
+.ds-core {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+}
+.ds-core .ds-bar { width: 8.5em }
+/* Labels left, values right against the panel edge, and the AI Core bar takes
+   whatever is between. The value column used to be as wide as its widest
+   entry, so it moved whenever the status word changed; giving the word a fixed
+   width then made the column too wide for a narrow panel, and every value was
+   cut off at the right edge. Now nothing in the row has a fixed width but the
+   status word, and the bar gives way to it. */
+.dash-status .ds-rows { grid-template-columns: auto auto minmax(0, 1fr) }
+.dash-status .ds-rows > .ds-v { justify-self: end; text-align: right; white-space: nowrap }
+.ds-core {
+  justify-self: stretch;
+  min-width: 0;
+}
+.ds-core .ds-bar {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 1.5em;
+  max-width: 8.5em;
+  margin-left: auto;
+}
+.ds-core .ds-v {
+  flex: none;
+  min-width: 5.4em;
+  text-align: right;
+  white-space: nowrap;
+}
+.ds-chart {
+  flex: none;
+  height: 2.1em;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  padding: 0 0.5em;
+  border-bottom: 1px dotted var(--dash-line);
+}
+.ds-chart i {
+  flex: 1;
+  min-height: 1px;
+  background: var(--dash);
+  opacity: 0.8;
+  transition: height 600ms ease;
+}
+
+/* -- world clock: the map, and four cities beside it ----------------------- */
+
+.dc-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.6em;
+}
+.dc-wrap .dc-map {
+  position: static;
+  min-height: 0;
+  max-height: 100%;
+}
+.dc-wrap .dc-land {
+  stroke-width: 2;
+  opacity: 0.85;
+}
+.dc-pin-far { fill: #f2eaff; opacity: 0.85 }
+.dc-list {
+  list-style: none;
+  display: grid;
+  gap: 0.6em;
+  font-size: 1.02em;
+}
+.dc-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1em;
+  color: var(--dash-hi);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.dc-list li[data-here='1'] {
+  color: var(--dash);
+  font-weight: 600;
+  text-shadow: 0 0 10px var(--dash-glow);
+}
+
+/* -- processes: name, bar, share ------------------------------------------- */
+
+.dpr-list li {
+  grid-template-columns: auto minmax(0, 1fr) 30% auto;
+  padding-bottom: 0;
+}
+.dpr-list li::after { display: none }
+.dpr-mem {
+  min-width: 3.4em;
+  text-align: right;
+}
+.dpr-all {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.2em 0.2em 0.2em 0.6em;
+  border: 0;
+  background: none;
+  color: var(--dash-hi);
+  font: inherit;
+  font-size: 0.66em;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 160ms ease;
+}
+.dpr-all:hover,
+.dpr-all:focus-visible {
+  outline: none;
+  color: #fff;
+}
+.dv-dots { margin-left: auto }
+
+/* -- centre: state under the name, and the pedestal ------------------------ */
+
+.dash-mark::after { display: none }
+.dash-state {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--core-y) + clamp(16px, 4.6vmin, 48px));
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  font-size: clamp(11px, 2vmin, 21px);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--accent);
+  text-shadow: 0 0 12px currentColor;
+  transition: color 500ms ease;
+}
+.dash-state[data-rest='1'] { color: var(--dash-ok) }
+
+.dash-pedestal {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--edge) + var(--bar-h) + 4.4em);
+  width: min(32vw, 36em);
+  height: clamp(40px, 11vh, 110px);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.dash-pedestal i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border: 1px solid var(--dash);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 12px var(--dash-glow), inset 0 0 12px var(--dash-soft);
+}
+.dash-pedestal i:nth-child(1) { width: 100%; height: 100%; opacity: 0.22 }
+.dash-pedestal i:nth-child(2) { width: 74%; height: 74%; opacity: 0.4 }
+.dash-pedestal i:nth-child(3) { width: 48%; height: 48%; opacity: 0.65 }
+.dash-pedestal i:nth-child(4) {
+  width: 22%;
+  height: 22%;
+  opacity: 1;
+  background: radial-gradient(ellipse, #f2eaff, var(--dash) 45%, transparent 75%);
+}
+/* The beam from the pedestal up into the reactor. */
+.dash-pedestal::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 50%;
+  width: 2px;
+  height: 14vh;
+  transform: translateX(-50%);
+  background: linear-gradient(0deg, var(--dash), transparent);
+  box-shadow: 0 0 12px var(--dash);
+  opacity: 0.7;
+}
+
+/* -- status bar: motto on the left, the link on the right ------------------ */
+
+.db-motto {
+  padding: 0.9em 1em 0 2em;
+  font-size: 0.8em;
+  letter-spacing: 0.22em;
+  color: var(--dash-hi);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.db-conn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  margin-left: 0.6em;
+  color: var(--dash-bad);
+  white-space: nowrap;
+}
+.db-conn[data-on='1'] { color: var(--dash-ok) }
+.db-conn .ico {
+  font-size: 1.5em;
+  color: var(--dash);
+}
+.db-conn { font-size: 0.95em }
+
+/* ----------------------------------------------------------------- narrower */
+
+@media (max-width: 1250px) {
+  .db-tag .db-slashes,
+  .dt-motto { display: none }
+}
+@media (max-width: 980px), (max-aspect-ratio: 5 / 4) {
+  .dash-pedestal,
+  .dash-state,
+  .db-motto { display: none }
+}
+@media (max-width: 980px), (max-aspect-ratio: 5 / 4) {
+  .dash-reticle { display: none }
+  .dash-cmd { width: min(92vw, 34em); bottom: calc(var(--edge) + var(--bar-h) + 13em) }
+  .dash::before { display: none }
+  .db-tag { display: flex }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rt-ticks,
+  .rt-arcs,
+  .dp,
+  .db-pbtn[data-armed='1'],
+  .db-pbtn-cancel { animation: none }
+}
+.ds-rows .ds-v[data-hot='1'] { color: var(--dash-bad) }

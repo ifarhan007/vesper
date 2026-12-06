@@ -1,0 +1,84 @@
+/* Every country's clock. Built on the overlay card (.am) in overlays.css. */
+
+.wc { width: min(94vw, 88em); height: min(90vh, 58em) }
+.wc .am-head { flex-wrap: wrap }
+.wc-search { flex: 1; min-width: 16em; max-width: 30em; margin-left: auto }
+
+.wc-regions {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5em;
+  padding: 0.8em 2.2em;
+  border-bottom: 1px solid var(--dash-soft);
+}
+.wc-regions button {
+  padding: 0.35em 1em;
+  border: 1px solid var(--dash-soft);
+  border-radius: 1em;
+  background: transparent;
+  color: var(--dash-hi);
+  font: inherit;
+  font-size: 0.82em;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.wc-regions button:hover { border-color: var(--dash-line) }
+.wc-regions button[data-on='1'] {
+  border-color: var(--dash);
+  background: color-mix(in srgb, var(--dash) 18%, transparent);
+  color: #f4fbff;
+}
+
+.wc-body { padding: 1em 2em 1.4em 2.2em }
+.wc-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17em, 1fr));
+  gap: 0.6em;
+}
+.wc-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+  padding: 0.65em 0.9em;
+  border: 1px solid var(--dash-soft);
+  border-left: 3px solid var(--dash);
+  background: linear-gradient(120deg, color-mix(in srgb, var(--dash) 8%, transparent), transparent 60%);
+}
+.wc-row[data-night='1'] {
+  border-left-color: color-mix(in srgb, var(--dash) 35%, transparent);
+  background: linear-gradient(120deg, rgba(10, 14, 40, 0.5), transparent 60%);
+}
+.wc-place,
+.wc-time {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.wc-time { align-items: flex-end; flex: none }
+.wc-place b,
+.wc-time b {
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #f4fbff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wc-time b { font-size: 1.15em; font-variant-numeric: tabular-nums }
+.wc-place span,
+.wc-time span {
+  font-size: 0.78em;
+  letter-spacing: 0.06em;
+  color: var(--dash-hi);
+  opacity: 0.72;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wc-row[data-night='1'] .wc-time b { color: var(--dash-hi) }

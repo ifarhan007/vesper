@@ -1,0 +1,146 @@
+/* The launch card. Sits over the HUD, under the pointer; never takes a click. */
+
+.launch {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  pointer-events: none;
+  font-size: var(--em);
+  letter-spacing: 0.08em;
+  color: var(--dash);
+}
+
+/* A line of light from the globe up to the card. */
+.launch-beam {
+  position: absolute;
+  left: var(--core-x);
+  top: calc(var(--edge) + var(--bar-h) + 6em);
+  width: 2px;
+  height: max(0px, calc(var(--core-y) - var(--edge) - var(--bar-h) - 6em));
+  transform: translateX(-50%);
+  background: linear-gradient(to top, transparent, var(--dash) 40%, #eaf8ff);
+  box-shadow: 0 0 14px var(--dash), 0 0 32px var(--dash-glow);
+  transform-origin: bottom;
+  animation: launchBeam 2600ms ease-out both;
+}
+
+.launch-card {
+  --top: calc(var(--edge) + var(--bar-h) + 1.2em);
+  position: absolute;
+  left: var(--core-x);
+  top: var(--top);
+  transform: translate(-50%, 0);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.4em 1.1em;
+  width: min(30em, calc(100vw - 2 * var(--edge)));
+  padding: 1em 1.4em 1.1em;
+  overflow: hidden;
+  border: 1px solid var(--dash-line);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--dash) 16%, transparent), transparent 55%),
+    rgba(2, 13, 28, 0.86);
+  clip-path: polygon(1.1em 0, 100% 0, 100% calc(100% - 1.1em), calc(100% - 1.1em) 100%, 0 100%, 0 1.1em);
+  box-shadow: 0 0 28px color-mix(in srgb, var(--dash) 30%, transparent), inset 0 0 22px var(--dash-soft);
+  backdrop-filter: blur(6px);
+  animation: launchCard 2600ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* The scan line that draws the card in. */
+.launch-scan {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #eaf8ff, transparent);
+  box-shadow: 0 0 12px var(--dash);
+  animation: launchScan 900ms ease-out both;
+}
+
+.launch-icon {
+  grid-row: span 2;
+  width: 3.2em;
+  height: 3.2em;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--dash-line);
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--dash) 28%, transparent), transparent 70%);
+  box-shadow: 0 0 16px var(--dash-glow);
+  font-size: 1.15em;
+  animation: launchPulse 900ms ease-in-out infinite alternate;
+}
+.launch-icon .ico { font-size: 1.5em }
+
+.launch-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.launch-kicker {
+  font-size: 0.74em;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--dash-hi);
+  opacity: 0.75;
+}
+.launch-text b {
+  margin-top: 0.15em;
+  font-size: 1.45em;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: #f4fbff;
+  text-shadow: 0 0 14px var(--dash-glow);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.launch-bar {
+  grid-column: 2;
+  height: 3px;
+  background: var(--dash-soft);
+  overflow: hidden;
+}
+.launch-bar i {
+  display: block;
+  height: 100%;
+  background: var(--dash);
+  box-shadow: 0 0 8px var(--dash);
+  animation: launchBar 1600ms cubic-bezier(0.3, 0.6, 0.2, 1) both;
+}
+
+@keyframes launchCard {
+  0% { opacity: 0; clip-path: polygon(0 0, 100% 0, 100% 0, 0 0); }
+  18% { opacity: 1; clip-path: polygon(1.1em 0, 100% 0, 100% calc(100% - 1.1em), calc(100% - 1.1em) 100%, 0 100%, 0 1.1em); }
+  82% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -0.8em); }
+}
+@keyframes launchBeam {
+  0% { opacity: 0; transform: translateX(-50%) scaleY(0); }
+  15% { opacity: 1; transform: translateX(-50%) scaleY(1); }
+  75% { opacity: 0.8; }
+  100% { opacity: 0; transform: translateX(-50%) scaleY(1); }
+}
+@keyframes launchScan {
+  from { top: 0; opacity: 1; }
+  to { top: 100%; opacity: 0; }
+}
+@keyframes launchPulse {
+  from { box-shadow: 0 0 8px var(--dash-glow); }
+  to { box-shadow: 0 0 22px var(--dash); }
+}
+@keyframes launchBar {
+  from { width: 0; }
+  to { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .launch-card,
+  .launch-beam,
+  .launch-scan,
+  .launch-icon,
+  .launch-bar i { animation-duration: 1ms; }
+}

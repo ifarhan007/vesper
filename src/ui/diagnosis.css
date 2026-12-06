@@ -1,0 +1,183 @@
+/* The PC health check report. Built on the overlay card (.am) in overlays.css. */
+
+.dx {
+  --ok: var(--dash-ok);
+  --warn: #ffb547;
+  --bad: var(--dash-bad);
+  width: min(92vw, 78em);
+  height: min(88vh, 56em);
+}
+.dx-x { margin-left: auto }
+
+.dx-body { padding: 1.4em 2em 1.6em 2.2em }
+
+.dx-top {
+  display: flex;
+  align-items: center;
+  gap: 1.3em;
+  margin-bottom: 1.2em;
+}
+.dx-ring {
+  flex: none;
+  width: 3.4em;
+  height: 3.4em;
+  border-radius: 50%;
+  border: 2px solid var(--tone, var(--dash));
+  box-shadow: 0 0 18px color-mix(in srgb, var(--tone, var(--dash)) 60%, transparent), inset 0 0 14px color-mix(in srgb, var(--tone, var(--dash)) 40%, transparent);
+  background: radial-gradient(circle, color-mix(in srgb, var(--tone, var(--dash)) 70%, #fff) 0 18%, transparent 24%);
+}
+.dx[data-tone='ok'] { --tone: var(--ok) }
+.dx[data-tone='warn'] { --tone: var(--warn) }
+.dx[data-tone='bad'] { --tone: var(--bad) }
+.dx[data-tone='run'] .dx-ring {
+  border-top-color: transparent;
+  animation: dxSpin 900ms linear infinite;
+}
+@keyframes dxSpin {
+  to { transform: rotate(360deg) }
+}
+
+.dx-kicker {
+  display: block;
+  font-size: 0.72em;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--dash-hi);
+  opacity: 0.7;
+}
+.dx-headline {
+  margin: 0.15em 0 0;
+  font-size: 1.7em;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #f4fbff;
+  text-shadow: 0 0 18px color-mix(in srgb, var(--tone, var(--dash)) 55%, transparent);
+}
+
+.dx-counts {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.8em;
+  margin-bottom: 1.3em;
+}
+.dx-counts span {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  padding: 0.7em 1em;
+  border: 1px solid var(--dash-soft);
+  border-left: 3px solid var(--c, var(--dash));
+  background: color-mix(in srgb, var(--c, var(--dash)) 7%, transparent);
+  font-size: 0.82em;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--dash-hi);
+}
+.dx-counts b {
+  font-size: 1.9em;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--c, var(--dash));
+  font-variant-numeric: tabular-nums;
+}
+.dx [data-status='ok'] { --c: var(--ok) }
+.dx [data-status='warn'] { --c: var(--warn) }
+.dx [data-status='bad'] { --c: var(--bad) }
+.dx [data-status='unavailable'] { --c: color-mix(in srgb, var(--dash-hi) 55%, transparent) }
+
+.dx-section {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  margin: 1.2em 0 0.7em;
+  font-size: 0.74em;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--dash-hi);
+  opacity: 0.8;
+}
+.dx-section::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--dash-soft);
+}
+
+.dx-grid {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7em;
+}
+.dx-check {
+  position: relative;
+  padding: 0.85em 1em 0.9em 1.1em;
+  border: 1px solid var(--dash-soft);
+  border-left: 3px solid var(--c);
+  background: linear-gradient(120deg, color-mix(in srgb, var(--c) 9%, transparent), transparent 55%);
+  letter-spacing: 0.03em;
+}
+.dx-check h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  margin: 0 0 0.3em;
+  padding-right: 6.5em;
+  font-size: 1em;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #f4fbff;
+}
+.dx-check h3 b {
+  flex: none;
+  width: 0.55em;
+  height: 0.55em;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 0 8px var(--c);
+}
+.dx-check p {
+  font-size: 0.9em;
+  line-height: 1.45;
+  color: var(--dash-hi);
+}
+.dx-detail {
+  margin-top: 0.25em !important;
+  font-size: 0.8em !important;
+  opacity: 0.68;
+  overflow-wrap: anywhere;
+}
+.dx-tag {
+  position: absolute;
+  top: 0.9em;
+  right: 1em;
+  font-size: 0.64em;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--c);
+}
+
+.dx-running {
+  height: 100%;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1em;
+  text-align: center;
+  color: var(--dash-hi);
+}
+
+@media (max-width: 900px) {
+  .dx-grid { grid-template-columns: 1fr }
+  .dx-counts { grid-template-columns: repeat(2, 1fr) }
+}
+
+/* The overlay card sets everything in capitals; sentences here are for reading. */
+.dx-check h3,
+.dx-check p,
+.dx-headline,
+.dx-running p { text-transform: none }
+.dx-check p { letter-spacing: 0.02em }
+.dx-grid { margin: 0; padding: 0 }
+.dx-check p { margin: 0 }

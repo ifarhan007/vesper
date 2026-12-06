@@ -1,0 +1,304 @@
+/* ===========================================================================
+   Focus layout — the globe large on the left, every panel on the right.
+
+   Loaded after the other two dashboard sheets and written as overrides, so the
+   panels themselves are untouched: this only moves the centre point and the
+   left column, and swaps the 3D ring for a picture.
+
+   The centre used to be the middle of the screen (left: 50%). It is a
+   variable now, --core-x, registered as a length so it can glide: he powers
+   up in the middle and settles to the left as the panels arrive.
+   =========================================================================== */
+
+@property --core-x {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 50vw;
+}
+
+:root {
+  --focus-col: clamp(220px, 25.5vw, 450px);
+  --core-x: 50vw;
+  transition: --core-x 1500ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* Only where there is room for two columns beside the globe; narrower windows
+   keep the centred layout the older sheets already handle. */
+@media (min-width: 981px) and (min-aspect-ratio: 5 / 4) {
+  :root[data-live='1'] {
+    --core-x: calc((100vw - 2 * var(--focus-col)) / 2 - 0.6vw);
+  }
+  .hud { --col-w: var(--focus-col) }
+  .dash-left {
+    left: auto;
+    right: calc(var(--edge) + 0.4em + var(--col-w) + var(--gap));
+  }
+}
+
+/* Everything that was pinned to the middle follows the centre instead. */
+.dash::before,
+.dash-reticle,
+.dash-state,
+.dash-cmd,
+.dash-wave { left: var(--core-x) }
+
+.scene,
+.boot-stage {
+  transform: translate(calc(var(--core-x) - 50vw), calc(var(--core-y) - 50vh));
+}
+
+/* The name is in the title bar; the globe's own centre is the mark now. */
+.dash-mark,
+.dash-pedestal { display: none }
+
+.dash-reticle { width: min(72vh, calc(100vw - 2 * var(--col-w) - 4em)) }
+
+.dash-state { top: calc(var(--core-y) + min(35vh, (100vw - 2 * var(--col-w) - 4em) / 2) + 0.6em) }
+
+/* ------------------------------------------------------------------- globe */
+
+.dash-orb {
+  --lvl: 0;
+  position: absolute;
+  left: var(--core-x);
+  top: var(--core-y);
+  width: min(64vh, calc(100vw - 2 * var(--col-w) - 7em));
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%) scale(calc(0.95 + var(--lvl) * 0.1));
+  will-change: transform;
+  pointer-events: none;
+}
+.dash-orb i {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+/* The rings around the globe: an SVG drawn in Focus.tsx (Rings), in the
+   theme colour, turning slowly clockwise. */
+.orb-rings {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  color: color-mix(in srgb, var(--accent) 62%, #fff);
+  opacity: calc(0.9 + var(--lvl) * 0.3);
+  transition: color 600ms ease;
+}
+.orb-rings-turn {
+  transform-origin: 0 0;
+  animation: orbTurn 110s linear infinite;
+}
+.orb-rings circle,
+.orb-rings path {
+  fill: none;
+  stroke: currentColor;
+  vector-effect: non-scaling-stroke;
+}
+.rg-line { stroke-width: 1; opacity: 0.65 }
+.rg-faint { opacity: 0.3 }
+.rg-band { vector-effect: none !important; stroke-width: 6; opacity: 0.45; stroke-dasharray: 0.62 0.38 }
+.rg-ticks { vector-effect: none !important; stroke-width: 2.6; opacity: 0.5; stroke-dasharray: 0.12 0.88 }
+.rg-soft path { stroke-width: 0.8; opacity: 0.38 }
+.rg-bright path {
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  opacity: 0.9;
+  filter: drop-shadow(0 0 4px currentColor);
+}
+.rg-specks circle { fill: currentColor; stroke: none; opacity: 0.55 }
+
+/* The globe: wrapped on a sphere and turning about its own axis (Globe in
+   Focus.tsx), every mark on it generated. */
+.orb-spin {
+  position: absolute;
+  left: 29.85%;
+  top: 29.85%;
+  width: 40.3%;
+  height: 40.3%;
+  color: color-mix(in srgb, var(--accent) 55%, #fff);
+  opacity: calc(0.95 + var(--lvl) * 0.3);
+  transition: color 600ms ease;
+  /* No glow filter here: the globe is redrawn every frame, and a filter on it
+     would be recomputed every frame too. The halo behind it glows instead. */
+}
+
+/* The halo behind it, and the hot point in the middle. Both swell with his voice. */
+.orb-glow {
+  inset: -18% !important;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--accent) 34%, transparent),
+    color-mix(in srgb, var(--accent) 10%, transparent) 38%,
+    transparent 62%
+  );
+  opacity: calc(0.15 + var(--lvl) * 0.8);
+  transition: background 600ms ease;
+}
+.orb-core {
+  inset: 38% !important;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    #fff,
+    color-mix(in srgb, var(--accent) 80%, #fff) 16%,
+    color-mix(in srgb, var(--accent) 45%, transparent) 38%,
+    transparent 68%
+  );
+  opacity: calc(var(--lvl) * 1.1);
+  transform: scale(calc(0.7 + var(--lvl) * 1.1));
+  mix-blend-mode: screen;
+}
+
+@keyframes orbTurn {
+  to { transform: rotate(360deg) }
+}
+
+/* -------------------------------------------------------------------- rain */
+
+.dash-rain {
+  position: absolute;
+  left: var(--edge);
+  top: calc(var(--edge) + var(--bar-h));
+  /* A canvas is a replaced element: top and bottom together do not stretch
+     it, so the height is spelled out. */
+  width: calc(100vw - 2 * var(--col-w) - var(--gap) - 2 * var(--edge) - 1em);
+  height: calc(100vh - 2 * (var(--edge) + var(--bar-h)));
+  color: var(--accent);
+  opacity: 0.7;
+  pointer-events: none;
+  -webkit-mask: linear-gradient(to bottom, transparent, #000 18%, #000 78%, transparent);
+  mask: linear-gradient(to bottom, transparent, #000 18%, #000 78%, transparent);
+}
+
+/* The voice panel was wider than its column, to reach under the old centre. */
+@media (min-width: 981px) and (min-aspect-ratio: 5 / 4) {
+  .dash-voice { width: auto; max-width: 100%; align-self: stretch }
+}
+
+/* ------------------------------------------------------------- command bar */
+
+.dash-cmd {
+  width: min(calc(100vw - 2 * var(--col-w) - 8em), 44em);
+  height: 3.4em;
+  padding: 0 0.45em 0 1.3em;
+  border-radius: 1.7em;
+}
+.dash-cmd button {
+  flex: none;
+  width: 2.5em;
+  height: 2.5em;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.dash-cmd .cmd-mic[data-live='1'] {
+  color: #fff;
+  background: color-mix(in srgb, var(--accent) 55%, transparent);
+  box-shadow: 0 0 14px var(--accent);
+}
+
+@media (max-width: 980px), (max-aspect-ratio: 5 / 4) {
+  .dash-rain { width: calc(100vw - 2 * var(--edge)) }
+  .dash-cmd { width: min(92vw, 34em) }
+  .dash-orb { width: min(58vh, 84vw) }
+  .dash-state { top: calc(var(--core-y) + min(29vh, 42vw) + 0.6em) }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orb-rings-turn { animation: none }
+  :root { transition: none }
+}
+
+/* ------------------------------------------------------------------ pulse */
+
+/* What he is doing shows as a pulse in the one blue, not as a change of
+   colour: a slow breath while he listens, a quicker beat while he thinks or
+   works (files, the system, the web). While he speaks the globe already moves
+   with his voice, so nothing extra is added. */
+.hud[data-phase='listening'] .orb-glow,
+.hud[data-phase='waking'] .orb-glow { animation: hudBreathe 1.8s ease-in-out infinite }
+.hud[data-phase='thinking'] .orb-glow,
+.hud[data-phase='tooling'] .orb-glow { animation: hudBeat 0.9s ease-in-out infinite }
+
+.hud[data-phase='listening'] .dash-state,
+.hud[data-phase='waking'] .dash-state { animation: hudText 1.8s ease-in-out infinite }
+.hud[data-phase='thinking'] .dash-state,
+.hud[data-phase='tooling'] .dash-state { animation: hudText 0.9s ease-in-out infinite }
+
+.hud[data-phase='listening'] .rt-arcs,
+.hud[data-phase='waking'] .rt-arcs { animation: rtTurn 60s linear infinite reverse, hudArcs 1.8s ease-in-out infinite }
+.hud[data-phase='thinking'] .rt-arcs,
+.hud[data-phase='tooling'] .rt-arcs { animation: rtTurn 20s linear infinite reverse, hudArcs 0.9s ease-in-out infinite }
+
+@keyframes hudBreathe {
+  0%, 100% { opacity: 0.35; transform: scale(0.97) }
+  50% { opacity: 1; transform: scale(1.04) }
+}
+@keyframes hudBeat {
+  0%, 100% { opacity: 0.45; transform: scale(0.98) }
+  50% { opacity: 1.15; transform: scale(1.06) }
+}
+@keyframes hudText {
+  0%, 100% { opacity: 0.55 }
+  50% { opacity: 1 }
+}
+@keyframes hudArcs {
+  0%, 100% { opacity: 0.45 }
+  50% { opacity: 1 }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hud .orb-glow,
+  .hud .dash-state { animation: none !important }
+}
+
+/* ---------------------------------------------------------- every screen */
+
+/* Narrow and portrait screens: the globe is centred with the conversation
+   under it, so it is sized to the room actually left between the title bar and
+   the ask bar, instead of to the width, which let it run down under the voice
+   panel on anything taller than it is wide. */
+@media (max-width: 980px), (max-aspect-ratio: 5 / 4) {
+  .hud {
+    --orb-size: max(8em, min(84vw, calc(100vh - 2 * (var(--edge) + var(--bar-h)) - 2 * var(--gap) - 17.5em)));
+    --core-y: calc(var(--edge) + var(--bar-h) + var(--gap) + var(--orb-size) / 2);
+  }
+  .dash-orb { width: var(--orb-size) }
+  /* The voice panel keeps its own height at the bottom. A later rule meant for
+     wide screens (flex: 1.3) made it stretch the full height of the screen,
+     behind the globe. */
+  .dash-left .dash-voice {
+    flex: 0 0 auto;
+    width: min(calc(100vw - 2 * var(--edge) - 0.8em), 34em);
+    max-height: 26vh;
+  }
+  /* Centred under the globe, like everything else on a narrow screen. */
+  .dash-left {
+    left: var(--edge);
+    right: var(--edge);
+    width: auto;
+    align-items: center;
+  }
+}
+
+/* Phone widths: the bottom bar has no room for the power buttons, which were
+   pushed off the left edge. Shutting down is still on the Quick Access tile,
+   and he can be asked. */
+@media (max-width: 560px) {
+  .db-power,
+  .db-tag .db-pbtn[aria-label='Toggle full screen'] { display: none }
+  .db-tag { min-width: 0 }
+}
+
+/* Quick Access labels: a long one ("Task Manager") was wider than its tile and
+   cut off at both sides, because labels were set never to wrap. It now breaks
+   onto a second line, centred. */
+.dq-tile span {
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.15;
+  overflow-wrap: break-word;
+}

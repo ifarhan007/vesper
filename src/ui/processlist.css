@@ -1,0 +1,69 @@
+/* Every process. Built on the overlay card (.am) in overlays.css. */
+
+.pl { width: min(94vw, 64em); height: min(90vh, 52em) }
+.pl .am-head { flex-wrap: wrap }
+.pl-search { flex: 1; min-width: 14em; max-width: 26em; margin-left: auto }
+
+.pl-tools {
+  flex: none;
+  padding: 0.7em 2.2em;
+  border-bottom: 1px solid var(--dash-soft);
+  font-size: 0.86em;
+  letter-spacing: 0.08em;
+  color: var(--dash-hi);
+}
+.pl-tools label { display: inline-flex; align-items: center; gap: 0.6em; cursor: pointer }
+.pl-tools input { accent-color: var(--dash) }
+
+.pl-body { padding: 0.8em 2em 1.2em 2.2em }
+.pl-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.45em }
+.pl-list li {
+  display: grid;
+  grid-template-columns: 2.4em minmax(0, 1.4fr) minmax(4em, 1fr) 5.5em;
+  align-items: center;
+  gap: 1em;
+  padding: 0.55em 0.9em;
+  border: 1px solid var(--dash-soft);
+  border-left: 3px solid var(--dash);
+  background: linear-gradient(120deg, color-mix(in srgb, var(--dash) 7%, transparent), transparent 60%);
+}
+.pl-list li[data-bg='1'] { border-left-color: color-mix(in srgb, var(--dash) 30%, transparent); opacity: 0.75 }
+.pl-letter {
+  width: 2.2em;
+  height: 2.2em;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--dash-line);
+  border-radius: 0.4em;
+  font-weight: 600;
+  color: #f4fbff;
+  background: color-mix(in srgb, var(--dash) 14%, transparent);
+}
+.pl-name { display: flex; flex-direction: column; min-width: 0 }
+.pl-name b,
+.pl-name span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.pl-name b { font-weight: 600; letter-spacing: 0.04em; color: #f4fbff }
+.pl-name span { font-size: 0.78em; color: var(--dash-hi); opacity: 0.7; letter-spacing: 0.04em }
+.pl-bar { height: 0.35em; background: var(--dash-soft); overflow: hidden }
+.pl-bar i { display: block; height: 100%; background: var(--dash); box-shadow: 0 0 8px var(--dash) }
+.pl-mb { text-align: right; font-variant-numeric: tabular-nums; color: #f4fbff; white-space: nowrap }
+
+.pl-foot { align-items: center }
+.pl-tm {
+  padding: 0.45em 1.2em;
+  border: 1px solid var(--dash-line);
+  border-radius: 1.2em;
+  background: color-mix(in srgb, var(--dash) 12%, transparent);
+  color: var(--dash-hi);
+  font: inherit;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.pl-tm:hover { border-color: var(--dash); color: #fff }
+
+@media (max-width: 640px) {
+  .pl-list li { grid-template-columns: 2.4em minmax(0, 1fr) 5em }
+  .pl-bar { display: none }
+}

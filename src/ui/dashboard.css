@@ -1,0 +1,914 @@
+/* ===========================================================================
+   Dashboard — the frame of panels around the reactor.
+
+   Sizing is all in `em`, off one root size (--em) that follows the smaller of
+   the viewport's width and height. So the whole frame scales as a piece: a
+   1366x650 laptop window and a 1920x1080 monitor get the same picture, not the
+   same pixels.
+
+   The frame colour (--dash) is fixed; it does not follow the phase. The phase
+   colour (--accent, set on .hud) is kept for the things that *are* state — the
+   status line, the microphone, the tagline — so a glance still tells you what
+   he is doing without the whole room changing colour.
+   =========================================================================== */
+
+.hud {
+  --dash: #a77bff;
+  --dash-hi: #dcc9ff;
+  --dash-line: color-mix(in srgb, var(--dash) 58%, transparent);
+  --dash-soft: color-mix(in srgb, var(--dash) 17%, transparent);
+  --dash-glow: color-mix(in srgb, var(--dash) 55%, transparent);
+  --dash-ok: #37f08c;
+  --dash-bad: #ff6b6b;
+
+  --em: clamp(9px, min(0.98vw, 1.72vh), 16px);
+  --edge: clamp(8px, 1vw, 18px);
+  --bar-h: clamp(46px, 7.6vh, 74px);
+  --gap: clamp(8px, 2.3vh, 24px);
+  --col-w: clamp(236px, 29.4vw, 500px);
+}
+
+:root {
+  /* Where the reactor's centre sits. On the root because two things that are
+     not inside the HUD — the 3D scene and the boot stage — follow it too. */
+  --core-y: 45vh;
+}
+
+.dash {
+  position: absolute;
+  inset: 0;
+  font-size: var(--em);
+  letter-spacing: 0.08em;
+  color: var(--dash);
+}
+
+.dash p,
+.dash dl,
+.dash dd,
+.dash ul {
+  margin: 0;
+  padding: 0;
+}
+
+/* ------------------------------------------------------------------ pieces */
+
+.ico {
+  width: 1em;
+  height: 1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ico .ico-solid {
+  fill: currentColor;
+  stroke: none;
+}
+
+.bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 0.2em;
+  height: 1.5em;
+}
+.bars i {
+  width: 0.3em;
+  background: currentColor;
+  box-shadow: 0 0 6px currentColor;
+}
+.bars i:nth-child(1) { height: 30% }
+.bars i:nth-child(2) { height: 52% }
+.bars i:nth-child(3) { height: 76% }
+.bars i:nth-child(4) { height: 100% }
+.bars[data-on='0'] i {
+  opacity: 0.22;
+  box-shadow: none;
+}
+
+/* ------------------------------------------------------- top + bottom bars */
+
+.dash-top,
+.dash-bottom {
+  position: absolute;
+  left: var(--edge);
+  right: var(--edge);
+  height: var(--bar-h);
+  /* Its own stacking context, so the frame can sit behind the text without
+     dropping behind the page. */
+  isolation: isolate;
+}
+
+.dash-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  z-index: -1;
+  filter: drop-shadow(0 0 5px var(--dash-glow));
+}
+.dash-frame path {
+  fill: none;
+  stroke: var(--dash-line);
+  stroke-width: 1.2;
+  /* The viewBox is stretched to the bar, which is very wide and not very
+     tall. Without this the strokes stretch with it. */
+  vector-effect: non-scaling-stroke;
+}
+.dash-frame .f-fill {
+  fill: rgba(12, 2, 24, 0.84);
+  stroke: none;
+}
+.dash-frame .f-hot {
+  stroke: var(--dash);
+  stroke-width: 3;
+}
+
+.dash-top {
+  top: var(--edge);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 0 1.7em 1em;
+}
+
+.dt-left { justify-self: start }
+
+.dt-tag {
+  display: inline-block;
+  padding: 0.42em 1.5em;
+  border: 1px solid var(--dash-line);
+  border-left: 3px solid var(--dash);
+  background: var(--dash-soft);
+  transform: skewX(-26deg);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--dash) 25%, transparent);
+}
+.dt-tag > span {
+  display: inline-block;
+  transform: skewX(26deg);
+  font-size: 1.12em;
+  font-weight: 600;
+  font-style: italic;
+  letter-spacing: 0.1em;
+  color: var(--dash-hi);
+  white-space: nowrap;
+}
+
+.dt-brand {
+  text-align: center;
+  padding: 0 2.5em;
+  transform: translateY(0.5em);
+}
+.dt-mark {
+  font-size: 2.5em;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.22em;
+  text-indent: 0.22em;
+  text-shadow: 0 0 20px var(--dash-glow);
+}
+.dt-sub {
+  margin-top: 0.55em;
+  font-size: 0.72em;
+  letter-spacing: 0.42em;
+  text-indent: 0.42em;
+  color: var(--dash-hi);
+  opacity: 0.85;
+  white-space: nowrap;
+}
+
+.dt-right {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  white-space: nowrap;
+}
+.dt-date {
+  font-size: 1.14em;
+  letter-spacing: 0.1em;
+}
+.dt-sep {
+  width: 2px;
+  height: 1.9em;
+  background: var(--dash);
+}
+.dt-time {
+  font-size: 2.2em;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-shadow: 0 0 16px var(--dash-glow);
+}
+.dt-time small,
+.dc-time small {
+  margin-left: 0.3em;
+  font-size: 0.5em;
+  letter-spacing: 0.08em;
+}
+
+.dash-bottom {
+  bottom: var(--edge);
+  display: grid;
+  grid-template-columns: 21% 1fr 33.5%;
+  align-items: center;
+}
+
+.db-link {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  padding: 0.9em 1em 0 1.9em;
+  min-width: 0;
+}
+.db-link .ico {
+  flex: none;
+  font-size: 2.3em;
+}
+.db-link-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25em;
+  min-width: 0;
+}
+.db-k {
+  font-size: 0.82em;
+  letter-spacing: 0.1em;
+  color: var(--dash-hi);
+  white-space: nowrap;
+}
+.db-v {
+  font-size: 1.12em;
+  text-transform: none;
+  letter-spacing: 0.04em;
+  color: var(--dash-ok);
+  white-space: nowrap;
+}
+.db-link .bars {
+  margin-left: auto;
+  color: var(--dash-ok);
+}
+.db-link[data-on='0'] .db-v,
+.db-link[data-on='0'] .bars {
+  color: var(--dash-bad);
+}
+
+.db-mid {
+  align-self: end;
+  /* The frame's lower strip: 46% down the bar to its foot. */
+  height: 52%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 1.4em;
+  min-width: 0;
+  text-align: center;
+}
+.db-hint {
+  font-size: 0.72em;
+  letter-spacing: 0.16em;
+  opacity: 0.6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.db-hint kbd {
+  font-size: 1em;
+  padding: 0 0.4em;
+}
+.db-error {
+  font-size: 0.86em;
+  text-transform: none;
+  letter-spacing: 0.03em;
+  color: var(--dash-bad);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.db-tag {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 1.6em;
+  padding: 0.9em 1.9em 0 1em;
+  font-size: 0.98em;
+  letter-spacing: 0.12em;
+  color: var(--dash-hi);
+  white-space: nowrap;
+  min-width: 0;
+}
+.db-tag em {
+  font-style: normal;
+  color: var(--dash);
+  margin: 0 0.5em;
+}
+.db-slashes {
+  display: inline-flex;
+  gap: 0.34em;
+}
+.db-slashes i {
+  width: 0.5em;
+  height: 1.6em;
+  background: var(--dash);
+  transform: skewX(-28deg);
+  box-shadow: 0 0 8px var(--dash-glow);
+}
+
+/* ------------------------------------------------------------------ panels */
+
+.dash-col {
+  position: absolute;
+  top: calc(var(--edge) + var(--bar-h) + var(--gap));
+  bottom: calc(var(--edge) + var(--bar-h) + var(--gap));
+  width: var(--col-w);
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+.dash-left { left: calc(var(--edge) + 0.4em) }
+.dash-right { right: calc(var(--edge) + 0.4em) }
+
+.dp {
+  --cut: 1.05em;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  /* .hud switches pointer events off for the whole overlay so the page behind
+     stays reachable; the panels are the part you can actually touch. */
+  pointer-events: auto;
+}
+
+.dp-frame {
+  position: absolute;
+  inset: 0;
+  filter: drop-shadow(0 0 5px var(--dash-glow));
+}
+.dp-frame::before,
+.dp-frame::after {
+  content: '';
+  position: absolute;
+  clip-path: polygon(
+    var(--cut) 0,
+    100% 0,
+    100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%,
+    0 100%,
+    0 var(--cut)
+  );
+}
+/* The line is the outer shape; the fill sits a hair inside it. */
+.dp-frame::before {
+  inset: 0;
+  background: var(--dash-line);
+}
+.dp-frame::after {
+  inset: 1.5px;
+  background: linear-gradient(160deg, rgba(20, 4, 40, 0.96), rgba(16, 10, 38, 0.97));
+}
+.dp-k {
+  position: absolute;
+  background: var(--dash);
+  z-index: 1;
+}
+.dp-k-a {
+  left: 0;
+  bottom: 0;
+  width: 24%;
+  height: 3px;
+}
+.dp-k-b {
+  right: 0;
+  top: 16%;
+  width: 3px;
+  height: 26%;
+}
+
+.dp-head {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  padding: 0.8em 1.3em 0.3em 1.6em;
+  font-size: 1.2em;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+  text-shadow: 0 0 14px var(--dash-glow);
+}
+.dp-chev {
+  font-weight: 400;
+  opacity: 0.9;
+}
+.dp-rule {
+  flex: 1;
+  height: 1px;
+  margin-left: 0.5em;
+  background: linear-gradient(90deg, var(--dash-line), transparent 85%);
+}
+
+.dp-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  padding: 0.5em 1.4em 1.1em;
+}
+
+/* -- system overview ------------------------------------------------------ */
+
+.dash-overview { flex: 1.5 1 0 }
+
+.do-grid {
+  height: 100%;
+  display: grid;
+  grid-template-columns: 34% 1fr;
+  align-items: center;
+  gap: 1.4em;
+}
+
+.do-rows {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.85em 0.8em;
+  padding-left: 1.4em;
+  border-left: 1px solid var(--dash-soft);
+  font-size: 1.06em;
+}
+.do-rows dt {
+  color: var(--dash-hi);
+  opacity: 0.9;
+  white-space: nowrap;
+}
+.do-rows dd {
+  display: flex;
+  gap: 0.7em;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.do-rows dd::before {
+  content: ':';
+  color: var(--dash-hi);
+  opacity: 0.7;
+}
+.do-status {
+  font-weight: 600;
+  color: var(--accent);
+  transition: color 500ms ease;
+}
+.do-status[data-rest='1'] {
+  color: var(--dash-ok);
+}
+
+/* -- quick access --------------------------------------------------------- */
+
+.dash-quick { flex: 1 1 0 }
+
+.dq-grid {
+  height: 100%;
+  display: grid;
+  /* minmax(0, …), not a bare 1fr: a bare fraction will not shrink below its
+     label's width, and on a narrow window the fourth tile left the panel. */
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.8em;
+}
+
+.dq-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7em;
+  min-width: 0;
+  padding: 0.4em 0.2em;
+  border: 1px solid var(--dash-line);
+  border-radius: 0.3em;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--dash) 9%, transparent), transparent);
+  color: inherit;
+  font: inherit;
+  font-size: 0.8em;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  overflow: hidden;
+  transition: background 160ms ease, box-shadow 160ms ease, color 160ms ease;
+}
+.dq-tile .ico {
+  font-size: 3.1em;
+  filter: drop-shadow(0 0 6px var(--dash-glow));
+}
+.dq-tile span {
+  color: var(--dash-hi);
+  white-space: nowrap;
+}
+.dq-tile:hover,
+.dq-tile:focus-visible {
+  outline: none;
+  background: color-mix(in srgb, var(--dash) 20%, transparent);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--dash) 35%, transparent), inset 0 0 14px var(--dash-soft);
+  color: #f2eaff;
+}
+.dq-tile:active {
+  background: color-mix(in srgb, var(--dash) 34%, transparent);
+}
+
+/* -- voice assistant ------------------------------------------------------ */
+
+.dash-voice {
+  flex: 1 1 0;
+  /* Wider than its column, as drawn: it is the one panel you read. */
+  width: 114%;
+}
+/* With the instrument panels hidden it is the only thing in the column, and
+   would otherwise stretch to fill all of it. */
+.dash-col-solo { justify-content: flex-end }
+.dash-col-solo .dash-voice { flex: 0 0 27% }
+
+.dv-dots {
+  display: inline-flex;
+  gap: 0.34em;
+  margin-left: 0.4em;
+}
+.dv-dots i {
+  width: 0.34em;
+  height: 0.34em;
+  border-radius: 50%;
+  background: var(--dash);
+  opacity: 0.8;
+}
+.dv-dots[data-on='1'] i {
+  background: var(--accent);
+  animation: dvDot 1s ease-in-out infinite;
+}
+.dv-dots[data-on='1'] i:nth-child(2) { animation-delay: 0.16s }
+.dv-dots[data-on='1'] i:nth-child(3) { animation-delay: 0.32s }
+@keyframes dvDot {
+  0%, 100% { opacity: 0.25; transform: translateY(0) }
+  40% { opacity: 1; transform: translateY(-0.2em) }
+}
+
+.dv-grid {
+  height: 100%;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 1.5em;
+}
+
+.dv-mic {
+  --lvl: 0;
+  position: relative;
+  width: 5.2em;
+  height: 5.2em;
+  margin-left: 0.6em;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid var(--dash);
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--dash) 20%, transparent), transparent 70%);
+  color: var(--dash);
+  font: inherit;
+  cursor: pointer;
+  box-shadow: 0 0 14px color-mix(in srgb, var(--dash) 35%, transparent), inset 0 0 12px var(--dash-soft);
+  transition: color 300ms ease, border-color 300ms ease;
+}
+.dv-mic .ico { font-size: 2.6em }
+/* The outer ring, which swells with the microphone level. */
+.dv-mic::after {
+  content: '';
+  position: absolute;
+  inset: -0.55em;
+  border: 1px solid var(--dash-line);
+  border-radius: 50%;
+  transform: scale(calc(1 + var(--lvl) * 0.22));
+  opacity: calc(0.55 + var(--lvl) * 0.45);
+}
+.dv-mic:hover,
+.dv-mic:focus-visible {
+  outline: none;
+  color: #f2eaff;
+  box-shadow: 0 0 24px color-mix(in srgb, var(--dash) 60%, transparent), inset 0 0 14px var(--dash-soft);
+}
+.dv-mic[data-live='1'] {
+  color: #f2eaff;
+  border-color: var(--accent);
+  box-shadow: 0 0 26px color-mix(in srgb, var(--accent) 60%, transparent), inset 0 0 14px var(--dash-soft);
+}
+.dv-mic[data-live='1']::after {
+  border-color: var(--accent);
+}
+
+.dv-text {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.5em;
+  min-height: 0;
+  padding-left: 1.5em;
+  border-left: 1px solid var(--dash-line);
+  overflow: hidden auto;
+  scrollbar-width: none;
+  text-transform: none;
+  letter-spacing: 0.02em;
+}
+.dv-text::-webkit-scrollbar { display: none }
+
+.dv-line {
+  font-size: 1.24em;
+  line-height: 1.45;
+  color: #efe6ff;
+  text-shadow: 0 0 18px color-mix(in srgb, var(--dash) 35%, transparent);
+}
+.dv-hearing { color: #fff }
+.dv-wait { opacity: 0.55 }
+.dv-you {
+  font-size: 0.92em;
+  line-height: 1.4;
+  opacity: 0.6;
+  /* What you said is context for the answer, not the thing to read: one line. */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dv-you::before {
+  content: 'YOU  ';
+  font-size: 0.74em;
+  letter-spacing: 0.22em;
+  opacity: 0.75;
+}
+
+/* The rotating "try saying…" prompt, re-homed from the foot of the screen. */
+.dash .suggest {
+  position: static;
+  transform: none;
+  gap: 0.8em;
+  white-space: normal;
+}
+.dash .suggest-lead { font-size: 0.66em }
+.dash .suggest-text { font-size: 0.9em }
+
+/* -- system status -------------------------------------------------------- */
+
+.dash-status { flex: 1.35 1 0 }
+
+.ds-grid {
+  height: 100%;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.4em 1.5em;
+  padding: 0 0.5em;
+  font-size: 1.06em;
+}
+.ds-k {
+  color: var(--dash-hi);
+  white-space: nowrap;
+}
+.ds-v {
+  min-width: 3.2em;
+  text-align: right;
+  white-space: nowrap;
+}
+.ds-rate { text-transform: none }
+
+.ds-bar {
+  height: 0.62em;
+  border-radius: 0.14em;
+  background: var(--dash-soft);
+  overflow: hidden;
+}
+.ds-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--dash), #a06fff);
+  box-shadow: 0 0 10px var(--dash);
+  transition: width 900ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.ds-trace {
+  width: 100%;
+  height: 1.7em;
+  overflow: visible;
+}
+.ds-trace polyline {
+  fill: none;
+  stroke: var(--dash);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 3px var(--dash-glow));
+}
+
+/* -- world clock ---------------------------------------------------------- */
+
+.dash-clock { flex: 1.25 1 0 }
+
+.dc-wrap {
+  position: relative;
+  height: 100%;
+}
+.dc-map {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.dc-land {
+  fill: none;
+  stroke: var(--dash);
+  stroke-width: 1.45;
+  stroke-linecap: round;
+  opacity: 0.6;
+}
+.dc-pin {
+  fill: #f2eaff;
+  filter: drop-shadow(0 0 4px var(--dash));
+}
+.dc-ping {
+  fill: none;
+  stroke: var(--dash-hi);
+  stroke-width: 1;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: dcPing 2.4s ease-out infinite;
+}
+@keyframes dcPing {
+  0% { transform: scale(0.3); opacity: 1 }
+  100% { transform: scale(1.5); opacity: 0 }
+}
+
+.dc-foot {
+  position: absolute;
+  left: 0.5em;
+  right: 0.5em;
+  bottom: 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  text-shadow: 0 0 10px #0b0720, 0 0 4px #0b0720;
+}
+.dc-city {
+  font-size: 1.04em;
+  color: var(--dash-hi);
+}
+.dc-time {
+  font-size: 1.6em;
+  line-height: 1;
+  letter-spacing: 0.04em;
+}
+
+/* -- active processes ----------------------------------------------------- */
+
+.dash-procs { flex: 1 1 0 }
+
+.dpr-list {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  list-style: none;
+  padding: 0 0.5em !important;
+}
+.dpr-list li {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 1em;
+  text-transform: none;
+  letter-spacing: 0.04em;
+  font-size: 1.04em;
+}
+.dpr-glyph {
+  width: 1.5em;
+  height: 1.5em;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--dash-line);
+  border-radius: 0.25em;
+  background: var(--dash-soft);
+  font-size: 0.82em;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--dash-hi);
+}
+.dpr-name {
+  color: #ebdfff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dpr-mem {
+  color: var(--dash-hi);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.dpr-empty {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  opacity: 0.45;
+  font-size: 0.9em;
+  letter-spacing: 0.2em;
+}
+
+/* ------------------------------------------------------------------ centre */
+
+.dash-mark {
+  position: absolute;
+  left: 50%;
+  top: var(--core-y);
+  transform: translate(-50%, -50%);
+  font-size: clamp(20px, 6.2vmin, 64px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  color: #f8f4ff;
+  text-shadow:
+    0 0 10px #fff,
+    0 0 26px var(--dash),
+    0 0 60px var(--dash);
+}
+/* The flare under the lettering. */
+.dash-mark::after {
+  content: '';
+  position: absolute;
+  left: -12%;
+  right: -12%;
+  top: 112%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--dash) 30%, #fff 50%, var(--dash) 70%, transparent);
+  box-shadow: 0 0 16px 2px var(--dash-glow);
+  opacity: 0.9;
+}
+
+.dash-wave {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--edge) + var(--bar-h) + 3.6em);
+  transform: translateX(-50%);
+  width: min(33vw, 540px);
+  height: clamp(34px, 10vh, 104px);
+  color: var(--dash);
+}
+
+.dash-tagline {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--edge) + var(--bar-h) + 1.1em);
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 1.4em;
+  font-size: 1.12em;
+  letter-spacing: 0.5em;
+  text-indent: 0.5em;
+  white-space: nowrap;
+  color: var(--dash-hi);
+}
+.dash-tagline::before,
+.dash-tagline::after {
+  content: '';
+  width: 4.5em;
+  height: 1px;
+  background: var(--dash-line);
+}
+.dash-tagline:empty { display: none }
+
+/* ------------------------------------------- the rest of the HUD, re-homed */
+
+/* The reactor sits above centre now, with the voice trace beneath it. */
+.scene,
+.boot-stage { transform: translateY(calc(var(--core-y) - 50vh)) }
+
+/* The tool readout used to share the top band with the wordmark; that band is
+   the title bar now, so it hangs just below. */
+.hud .tool-badge { top: calc(var(--edge) + var(--bar-h) + 0.9em) }
+
+/* ----------------------------------------------------------------- narrower */
+
+/* Not enough width for two columns and a reactor between them: keep the
+   conversation, let the instruments go. */
+@media (max-width: 980px), (max-aspect-ratio: 5 / 4) {
+  .dash-right,
+  .dash-overview,
+  .dash-quick { display: none }
+  .dash-left { justify-content: flex-end }
+  .dash-voice { flex: 0 0 auto; width: min(92vw, 34em); min-height: 9.5em }
+  .dash-wave { display: none }
+  .dash-tagline { display: none }
+  .dt-date,
+  .dt-sep { display: none }
+  .db-tag { display: none }
+  .dash-bottom { grid-template-columns: auto 1fr }
+  .dash-frame { display: none }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dc-ping,
+  .dv-dots[data-on='1'] i { animation: none }
+  .ds-bar i { transition: none }
+}

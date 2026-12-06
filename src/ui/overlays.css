@@ -1,0 +1,562 @@
+/* ===========================================================================
+   The two full-screen overlays: the application menu and the administrator
+   approval box. Same glass, same cut corners and the same `em` scale as the
+   dashboard panels, so they read as part of it rather than as dialogs laid on
+   top of it.
+   =========================================================================== */
+
+.ov-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  font-size: var(--em);
+  letter-spacing: 0.08em;
+  color: var(--dash);
+  background: radial-gradient(ellipse at center, rgba(22, 13, 50, 0.78), rgba(4, 0, 9, 0.92));
+  backdrop-filter: blur(9px);
+  pointer-events: auto;
+  animation: ovFade 220ms ease both;
+}
+@keyframes ovFade {
+  from { opacity: 0 }
+}
+
+/* The shared card: a lit outline with two cut corners and a dark fill. */
+.am,
+.ap {
+  --cut: 1.6em;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  filter: drop-shadow(0 0 14px var(--dash-glow));
+  animation: ovRise 320ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes ovRise {
+  from { opacity: 0; transform: translateY(1.2em) scale(0.985) }
+}
+.am::before,
+.am::after,
+.ap::before,
+.ap::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  clip-path: polygon(
+    var(--cut) 0,
+    100% 0,
+    100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%,
+    0 100%,
+    0 var(--cut)
+  );
+}
+.am::before,
+.ap::before {
+  inset: 0;
+  background: var(--dash-line);
+}
+.am::after,
+.ap::after {
+  inset: 1.5px;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--dash) 12%, transparent), transparent 16%),
+    linear-gradient(160deg, rgba(30, 18, 66, 0.985), rgba(16, 10, 38, 0.99));
+}
+
+.am-bar {
+  flex: none;
+  width: 0.34em;
+  height: 1.5em;
+  background: var(--dash);
+  box-shadow: 0 0 10px var(--dash);
+}
+
+/* ---------------------------------------------------------------- app menu */
+
+.am {
+  width: min(90vw, 82em);
+  height: min(86vh, 54em);
+  isolation: isolate;
+}
+
+.am-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 1.2em;
+  padding: 1.5em 1.9em 1.1em 2.2em;
+  border-bottom: 1px solid var(--dash-soft);
+}
+.am-head h2,
+.ap-head h2 {
+  margin: 0;
+  font-size: 1.5em;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-shadow: 0 0 16px var(--dash-glow);
+}
+.am-count {
+  font-size: 0.82em;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--dash-hi);
+  opacity: 0.75;
+  white-space: nowrap;
+}
+
+.am-search {
+  flex: 1;
+  max-width: 30em;
+  margin-left: auto;
+  height: 2.9em;
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  padding: 0 1.2em;
+  border: 1px solid var(--dash-line);
+  border-radius: 1.45em;
+  background: rgba(9, 1, 18, 0.8);
+  box-shadow: inset 0 0 18px var(--dash-soft);
+  transition: border-color 200ms ease, box-shadow 200ms ease;
+}
+.am-search:focus-within {
+  border-color: var(--dash);
+  box-shadow: 0 0 24px color-mix(in srgb, var(--dash) 38%, transparent), inset 0 0 18px var(--dash-soft);
+}
+.am-search span { font-weight: 600 }
+.am-search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: #f2eaff;
+  font: inherit;
+  font-size: 1.04em;
+  letter-spacing: 0.03em;
+  text-transform: none;
+  caret-color: var(--dash);
+}
+.am-search input::placeholder {
+  color: var(--dash-hi);
+  opacity: 0.45;
+}
+
+.am-close {
+  flex: none;
+  width: 2.2em;
+  height: 2.2em;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--dash-line);
+  border-radius: 0.5em;
+  background: var(--dash-soft);
+  color: var(--dash);
+  font: inherit;
+  font-size: 1.25em;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 160ms ease, color 160ms ease;
+}
+.am-close:hover,
+.am-close:focus-visible {
+  outline: none;
+  background: var(--dash);
+  color: #120B2E;
+}
+
+.am-main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+.am-rail {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.1em;
+  padding: 0.6em 0.5em 0.6em 1.1em;
+  border-right: 1px solid var(--dash-soft);
+  overflow: hidden auto;
+  scrollbar-width: none;
+}
+.am-rail button {
+  width: 1.9em;
+  height: 1.55em;
+  border: 0;
+  border-radius: 0.3em;
+  background: none;
+  color: var(--dash-hi);
+  font: inherit;
+  font-size: 0.82em;
+  font-weight: 600;
+  opacity: 0.7;
+  cursor: pointer;
+  transition: background 120ms ease, opacity 120ms ease, color 120ms ease;
+}
+.am-rail button:hover,
+.am-rail button:focus-visible {
+  outline: none;
+  opacity: 1;
+  background: var(--dash);
+  color: #120B2E;
+}
+
+.am-body {
+  flex: 1;
+  min-width: 0;
+  padding: 0 1.9em 1.2em 1.6em;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--dash-line) transparent;
+}
+.am-note {
+  margin: 4em 0 0;
+  text-align: center;
+  font-size: 0.95em;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  opacity: 0.55;
+}
+
+.am-group h3 {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  margin: 0;
+  padding: 1.1em 0 0.7em;
+  font-size: 1em;
+  background: linear-gradient(180deg, rgba(16, 3, 31, 0.98) 70%, transparent);
+}
+.am-group h3 span {
+  padding: 0 0.55em;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  min-width: 1.9em;
+  height: 1.9em;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--dash);
+  border-radius: 0.3em;
+  background: var(--dash-soft);
+  font-weight: 600;
+  color: #f2eaff;
+  box-shadow: 0 0 10px color-mix(in srgb, var(--dash) 35%, transparent);
+}
+.am-group h3::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--dash-line), transparent);
+}
+
+.am-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.6em, 1fr));
+  gap: 0.7em;
+}
+.am-body > .am-grid { padding-top: 1.2em }
+
+.am-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.7em;
+  min-width: 0;
+  padding: 1em 0.5em 0.8em;
+  border: 1px solid transparent;
+  border-radius: 0.5em;
+  background: color-mix(in srgb, var(--dash) 4%, transparent);
+  color: #ebdfff;
+  font: inherit;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease, box-shadow 140ms ease, transform 140ms ease;
+}
+.am-tile:hover,
+.am-tile:focus-visible {
+  outline: none;
+  border-color: var(--dash-line);
+  background: color-mix(in srgb, var(--dash) 16%, transparent);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--dash) 30%, transparent), inset 0 0 14px var(--dash-soft);
+  transform: translateY(-2px);
+}
+.am-tile:active { transform: translateY(0) }
+
+.am-icon {
+  width: 3.5em;
+  height: 3.5em;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--dash-line);
+  border-radius: 0.6em;
+  background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--dash) 22%, transparent), rgba(9, 1, 18, 0.6));
+  box-shadow: inset 0 0 10px var(--dash-soft);
+}
+.am-icon img {
+  width: 2.2em;
+  height: 2.2em;
+  object-fit: contain;
+  filter: drop-shadow(0 0 4px rgba(0, 0, 0, 0.6));
+}
+.am-icon b {
+  font-size: 1.6em;
+  font-weight: 600;
+  color: var(--dash);
+  text-shadow: 0 0 12px var(--dash-glow);
+}
+.am-name {
+  width: 100%;
+  font-size: 0.86em;
+  line-height: 1.25;
+  text-align: center;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.am-foot {
+  flex: none;
+  display: flex;
+  justify-content: space-between;
+  gap: 2em;
+  padding: 0.85em 2.6em 1.1em 2.2em;
+  border-top: 1px solid var(--dash-soft);
+  font-size: 0.74em;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--dash-hi);
+  opacity: 0.7;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+/* -------------------------------------------------------------- phone link */
+
+.ph {
+  width: min(92vw, 44em);
+  height: auto;
+  max-height: 88vh;
+}
+.ph-x { margin-left: auto }
+.ph-body {
+  padding: 1.4em 2.2em 1.2em;
+  overflow: hidden auto;
+  text-transform: none;
+  letter-spacing: 0.02em;
+  color: #ebdfff;
+}
+.ph-steps {
+  margin: 0 0 0.6em;
+  padding-left: 1.4em;
+  font-size: 1.05em;
+  line-height: 1.6;
+}
+.ph-big {
+  margin: 0.2em 0 0.9em;
+  padding: 0.5em 0.8em;
+  border: 1px solid var(--dash-line);
+  border-radius: 0.4em;
+  background: rgba(0, 0, 0, 0.45);
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 1.35em;
+  text-align: center;
+  overflow-wrap: anywhere;
+  color: #fff;
+  user-select: text;
+  text-shadow: 0 0 14px var(--dash-glow);
+}
+.ph-code { letter-spacing: 0.22em; font-size: 2.3em }
+.ph-alt {
+  margin: -0.5em 0 0.9em;
+  text-align: center;
+  font-size: 0.9em;
+  color: var(--dash-hi);
+  opacity: 0.8;
+  user-select: text;
+}
+.ph-note {
+  margin: 0.6em 0;
+  font-size: 1.02em;
+  line-height: 1.55;
+  color: var(--dash-hi);
+}
+.ph-h {
+  margin: 1.2em 0 0.5em;
+  font-size: 0.8em;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--dash);
+}
+.ph-devices {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5em;
+}
+.ph-devices li {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 1em;
+}
+.ph-seen { font-size: 0.85em; opacity: 0.6 }
+.ph-devices .ap-btn { min-width: 0; height: 2.1em; font-size: 0.8em }
+.ph-refresh {
+  border: 0;
+  background: none;
+  color: var(--dash);
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+.ph-refresh:hover { color: #fff }
+
+/* ---------------------------------------------------------------- approval */
+
+/* Amber, not blue: this is the one box on the page that is a question about
+   risk, and it should not look like everything else. */
+.ap {
+  --dash: #ffb547;
+  --dash-hi: #ffe2b0;
+  --dash-line: color-mix(in srgb, var(--dash) 62%, transparent);
+  --dash-soft: color-mix(in srgb, var(--dash) 15%, transparent);
+  --dash-glow: color-mix(in srgb, var(--dash) 50%, transparent);
+  width: min(92vw, 46em);
+  padding: 1.6em 2em 1.6em 2.2em;
+  gap: 1em;
+  color: var(--dash);
+  isolation: isolate;
+}
+.ap::after {
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--dash) 12%, transparent), transparent 22%),
+    linear-gradient(160deg, rgba(30, 18, 4, 0.985), rgba(12, 7, 1, 0.99));
+}
+.ap-head {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+}
+.ap-head h2 {
+  font-size: 1.3em;
+  white-space: normal;
+}
+.ap-reason {
+  margin: 0;
+  font-size: 1.16em;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: #fff6e6;
+}
+.ap-label {
+  font-size: 0.74em;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--dash-hi);
+  opacity: 0.8;
+}
+.ap-cmd {
+  margin: -0.4em 0 0;
+  max-height: 13em;
+  padding: 0.9em 1.1em;
+  border: 1px solid var(--dash-line);
+  border-radius: 0.4em;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 0.98em;
+  line-height: 1.5;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow: hidden auto;
+  user-select: text;
+}
+.ap-note {
+  margin: 0;
+  font-size: 0.86em;
+  line-height: 1.5;
+  letter-spacing: 0.03em;
+  text-transform: none;
+  color: var(--dash-hi);
+  opacity: 0.85;
+}
+.ap-timer {
+  height: 2px;
+  background: var(--dash-soft);
+}
+.ap-timer i {
+  display: block;
+  height: 100%;
+  background: var(--dash);
+  box-shadow: 0 0 8px var(--dash);
+  transform-origin: left;
+  animation: apDrain 85s linear forwards;
+}
+@keyframes apDrain {
+  to { transform: scaleX(0) }
+}
+.ap-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.9em;
+}
+.ap-btn {
+  min-width: 8.5em;
+  height: 2.8em;
+  padding: 0 1.4em;
+  border: 1px solid var(--dash-line);
+  border-radius: 0.5em;
+  background: var(--dash-soft);
+  color: var(--dash-hi);
+  font: inherit;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 160ms ease, color 160ms ease, box-shadow 160ms ease;
+}
+.ap-btn:hover,
+.ap-btn:focus-visible {
+  outline: none;
+  border-color: var(--dash);
+  box-shadow: 0 0 16px var(--dash-glow);
+}
+.ap-btn-go {
+  background: var(--dash);
+  color: #1a0f00;
+}
+.ap-btn-go:hover,
+.ap-btn-go:focus-visible { background: #ffc978 }
+
+@media (max-width: 760px) {
+  .am-count,
+  .am-rail,
+  .am-foot span:last-child { display: none }
+  .am-head { padding: 1.2em 1.2em 0.9em 1.4em }
+  .am-body { padding: 0 1.2em 1em }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ov-veil,
+  .am,
+  .ap { animation: none }
+}
