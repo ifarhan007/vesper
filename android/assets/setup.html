@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>VESPER</title>
+<style>
+  * { box-sizing: border-box }
+  html, body { height: 100%; margin: 0 }
+  body {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+    padding: 28px; text-align: center;
+    background: radial-gradient(ellipse 90% 50% at 50% 25%, rgba(167, 123, 255, .14), transparent 70%), #0b0720;
+    color: #efe6ff; font: 15px/1.5 system-ui, Roboto, sans-serif;
+  }
+  .ring { width: 110px; height: 110px; border-radius: 50%; border: 2px solid #a77bff; box-shadow: 0 0 30px rgba(167, 123, 255, .6), inset 0 0 30px rgba(167, 123, 255, .35); display: grid; place-items: center }
+  .ring b { width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(circle, #fff, #a77bff 60%); box-shadow: 0 0 30px #a77bff }
+  h1 { margin: 18px 0 0; font-size: 28px; letter-spacing: .2em; text-indent: .2em; color: #a77bff; text-shadow: 0 0 20px rgba(167, 123, 255, .6) }
+  .sub { margin: 0; font-size: 12px; letter-spacing: .3em; text-transform: uppercase; color: #dcc9ff }
+  p { margin: 14px 0; max-width: 30em; color: #dcc9ff }
+  ol { margin: 0 0 6px; padding-left: 1.2em; text-align: left; max-width: 30em; color: #dcc9ff }
+  form { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 320px }
+  input { height: 54px; border: 1px solid rgba(167, 123, 255, .5); border-radius: 8px; background: rgba(0,0,0,.5); color: #fff; text-align: center; font: 600 15px ui-monospace, monospace; outline: 0 }
+  input:focus { border-color: #a77bff }
+  button { height: 48px; border: 1px solid #a77bff; border-radius: 8px; background: #a77bff; color: #120B2E; font: 600 13px system-ui; letter-spacing: .16em; text-transform: uppercase }
+  button.ghost { background: rgba(167, 123, 255, .14); color: #dcc9ff; border-color: rgba(167, 123, 255, .5) }
+  #err { color: #ff8a8a; min-height: 1.4em }
+</style>
+</head>
+<body>
+  <div class="ring"><b></b></div>
+  <h1>VESPER</h1>
+  <p class="sub">Connect to your PC</p>
+  <p id="err"></p>
+  <ol>
+    <li>Make sure the Tailscale app on this phone is switched on.</li>
+    <li>On the PC, press the phone button at the bottom-right of the dashboard.</li>
+    <li>Type the address it shows here.</li>
+  </ol>
+  <form id="f">
+    <input id="addr" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="my-pc.example.ts.net">
+    <button type="submit">Connect</button>
+    <button type="button" class="ghost" id="retry" hidden>Try again</button>
+  </form>
+<script>
+  var saved = window.Android && Android.getServer ? Android.getServer() : ''
+  var addr = document.getElementById('addr')
+  var err = document.getElementById('err')
+  if (saved) addr.value = saved.replace(/^https?:\/\//, '').replace(/\/$/, '')
+  if (location.search.indexOf('error') >= 0 && saved) {
+    err.textContent = 'The PC could not be reached. Check that it is on, VESPER is running, and Tailscale is on.'
+    document.getElementById('retry').hidden = false
+  }
+  document.getElementById('retry').addEventListener('click', function () { Android.setServer(saved) })
+  document.getElementById('f').addEventListener('submit', function (e) {
+    e.preventDefault()
+    var v = addr.value.trim().replace(/\s+/g, '').replace(/\/+$/, '')
+    if (!v) return
+    if (!/^https?:\/\//i.test(v)) v = 'http://' + v
+    // A name or an address, optionally with a port. Nothing else.
+    if (!/^https?:\/\/[a-z0-9.-]+(:\d{1,5})?$/i.test(v)) { err.textContent = 'That does not look like an address.'; return }
+    Android.setServer(v)
+  })
+</script>
+</body>
+</html>
