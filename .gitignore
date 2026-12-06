@@ -1,0 +1,41 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Copied out of node_modules by scripts/start.mjs — 34MB of build output.
+public/mediapipe/
+
+# Phone app: build output, the built APK, and the signing key (*.local)
+android/build/
+Vesper.apk
+
+# Desktop app: built by app\build.ps1
+Vesper.exe
+# Installer staging and output: built by installer\build.ps1
+installer/stage/
+installer/output/
+app/vesper.ico
+public/ort/
+public/kokoro/
+.claude/
