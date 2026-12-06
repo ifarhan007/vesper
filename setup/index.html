@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Vesper — Setup</title>
+  <link rel="icon" type="image/png" href="/vesper-star-32.png">
+  <link rel="stylesheet" href="setup.css">
+</head>
+<body>
+  <main class="wrap">
+    <header class="head">
+      <div class="mark">VESPER</div>
+      <p class="sub" id="sub">Set up your assistant</p>
+    </header>
+
+    <form id="form" novalidate>
+      <section class="card">
+        <h2><span>01</span> About you</h2>
+        <label class="field">
+          <span>Your name <b>*</b></span>
+          <input id="name" maxlength="40" autocomplete="given-name" placeholder="What Vesper should call you">
+        </label>
+        <label class="field">
+          <span>Where you are <em>optional</em></span>
+          <input id="location" maxlength="60" placeholder="City or country, shown on the dashboard">
+        </label>
+        <fieldset class="field">
+          <legend>How Vesper addresses you</legend>
+          <div class="choices row" id="address">
+            <label><input type="radio" name="address" value="name"> By your name</label>
+            <label><input type="radio" name="address" value="sir"> Sir</label>
+            <label><input type="radio" name="address" value="madam"> Madam</label>
+            <label><input type="radio" name="address" value="none"> Not at all</label>
+          </div>
+        </fieldset>
+      </section>
+
+      <section class="card">
+        <h2><span>02</span> His brain</h2>
+        <div class="plans">
+          <label class="plan">
+            <input type="radio" name="plan" value="free">
+            <span>
+              <b>Free — Google Gemini</b>
+              Costs nothing, with your own free Gemini key. Google limits how much you can use him each
+              minute and each day, and on the free tier Google may use your conversations to improve its
+              products.
+            </span>
+          </label>
+          <label class="plan">
+            <input type="radio" name="plan" value="paid">
+            <span>
+              <b>Paid — Anthropic Claude</b>
+              More capable, especially at working your PC, and conversations are not used for training.
+              Billed by Anthropic to your own account by how much you use him, usually a few cents a question.
+            </span>
+          </label>
+        </div>
+        <p class="note small">You can switch between the two at any time here in Settings. Both keys are kept.</p>
+
+        <div id="free-fields">
+          <label class="field">
+            <span>Gemini API key <b>*</b></span>
+            <input id="geminiKey" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your key from Google AI Studio">
+            <small id="geminiHint"></small>
+          </label>
+          <p class="note small">
+            No key yet? Go to <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>,
+            sign in with a Google account, and press <i>Create API key</i>. It is free; no card needed.
+          </p>
+          <label class="field">
+            <span>Model</span>
+            <select id="geminiModel"></select>
+          </label>
+        </div>
+
+        <div id="paid-fields">
+          <label class="field">
+            <span>Anthropic API key <b>*</b></span>
+            <input id="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…">
+            <small id="keyHint"></small>
+          </label>
+          <p class="note small">
+            No key yet? Create an account at <a href="https://console.anthropic.com/" target="_blank" rel="noopener">console.anthropic.com</a>,
+            add a payment method under Billing, then make a key under API Keys. Set a monthly limit there
+            so it can never surprise you. A Claude.ai subscription is separate and cannot be used here.
+          </p>
+          <label class="field">
+            <span>Model</span>
+            <select id="model"></select>
+          </label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2><span>03</span> Voice</h2>
+        <div class="choices" id="voices"></div>
+      </section>
+
+      <section class="card">
+        <h2><span>04</span> What Vesper may do on this PC</h2>
+        <p class="note">Everything here can be changed later from the tray icon's menu. Leave off what you do not need.</p>
+        <div class="perms">
+          <label class="perm">
+            <input type="checkbox" id="p-apps">
+            <span><b>Open and close programs</b> — apps, games, folders, websites, settings pages, windows,
+            the volume, and lock, sleep, restart or shut down (those last three ask you first).</span>
+          </label>
+          <label class="perm risk">
+            <input type="checkbox" id="p-files">
+            <span><b>Full access to files and commands</b> — run commands and read, create, change and delete
+            files on every drive, with your account's rights. He is told to ask before anything that
+            cannot be undone, but a misheard word, or a web page written to trick him, could still
+            cause damage. Only if you understand that.</span>
+          </label>
+          <label class="perm risk">
+            <input type="checkbox" id="p-screen">
+            <span><b>Mouse and keyboard in your programs</b> — look at a program's window and click, type and
+            press keys in it to do what you ask. Needs the first option. He asks before sending, buying
+            or deleting, and never types passwords.</span>
+          </label>
+          <label class="perm risk">
+            <input type="checkbox" id="p-admin">
+            <span><b>Ask to run things as administrator</b> — each command is shown to you, runs only if you
+            press Approve and then accept Windows' own prompt. Needs the first option.</span>
+          </label>
+          <label class="perm">
+            <input type="checkbox" id="p-phone">
+            <span><b>Phone link</b> — use Vesper, your files and these controls from the Vesper phone app,
+            even away from home. Needs <a href="https://tailscale.com/download" target="_blank" rel="noopener">Tailscale</a>
+            on this PC and the phone, signed in to the same account. Phones must be paired with a code
+            shown on this screen. Works on Android (the Vesper app) and on iPhone (add it to the Home
+            Screen from Safari).</span>
+          </label>
+          <label class="perm sub-perm">
+            <input type="checkbox" id="phone-secure">
+            <span><b>Secure address, for talking on iPhone</b> — iPhones only allow the microphone on a
+            secure (https) address. Needs HTTPS turned on for your Tailscale network (admin console →
+            DNS → HTTPS Certificates). Your PC's Tailscale name then appears in public certificate logs;
+            it still cannot be reached from outside your own devices. Without this, typing, files and
+            controls work on iPhone, and talking does not.</span>
+          </label>
+        </div>
+        <label class="perm plain">
+          <input type="checkbox" id="startup">
+          <span><b>Start with Windows</b> — wait in the tray, ready for Ctrl+Alt+Space.</span>
+        </label>
+      </section>
+
+      <p class="error" id="error" role="alert"></p>
+      <div class="actions">
+        <button type="submit" class="go" id="save">Save and start Vesper</button>
+      </div>
+    </form>
+
+    <section class="card done" id="starting" hidden>
+      <div class="spinner"></div>
+      <p id="startingText">Starting Vesper…</p>
+    </section>
+
+    <footer class="foot">
+      <a href="about.html">About, credits and licences</a>
+    </footer>
+  </main>
+  <script src="setup.js"></script>
+</body>
+</html>

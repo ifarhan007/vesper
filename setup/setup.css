@@ -1,0 +1,163 @@
+:root {
+  --bg: #0b0720;
+  --dash: #a77bff;
+  --hi: #dcc9ff;
+  --line: rgba(167, 123, 255, 0.45);
+  --soft: rgba(167, 123, 255, 0.12);
+  --warn: #ffb547;
+  --bad: #ff8a8a;
+  --text: #efe6ff;
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+html, body { margin: 0; min-height: 100% }
+body {
+  background:
+    radial-gradient(ellipse 70% 40% at 50% 0%, rgba(167, 123, 255, 0.14), transparent 70%),
+    linear-gradient(rgba(167, 123, 255, 0.05) 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(90deg, rgba(167, 123, 255, 0.05) 1px, transparent 1px) 0 0 / 32px 32px,
+    var(--bg);
+  color: var(--text);
+  font: 15px/1.55 'Segoe UI', system-ui, sans-serif;
+}
+a { color: var(--dash) }
+.wrap { width: min(760px, 100% - 32px); margin: 0 auto; padding: 40px 0 48px }
+
+.head { text-align: center; margin-bottom: 26px }
+.mark {
+  font-size: 44px;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-indent: 0.3em;
+  color: var(--dash);
+  text-shadow: 0 0 26px rgba(167, 123, 255, 0.55);
+}
+.sub { margin: 6px 0 0; letter-spacing: 0.32em; text-transform: uppercase; font-size: 12px; color: var(--hi) }
+
+.card {
+  position: relative;
+  margin: 0 0 18px;
+  padding: 22px 26px 20px;
+  border: 1px solid var(--line);
+  background: linear-gradient(160deg, rgba(30, 18, 66, 0.92), rgba(16, 10, 38, 0.95));
+  clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px);
+  box-shadow: inset 0 0 30px rgba(167, 123, 255, 0.06);
+}
+.card h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 14px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--dash);
+}
+.card h2 span {
+  padding: 2px 7px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font-size: 11px;
+  color: var(--hi);
+}
+
+.field { display: block; margin: 0 0 14px; border: 0; padding: 0 }
+.field > span, .field legend { display: block; margin-bottom: 6px; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--hi) }
+.field b { color: var(--warn); font-weight: 600 }
+.field em { font-style: normal; text-transform: none; letter-spacing: 0; opacity: 0.6 }
+.field small { display: block; margin-top: 5px; color: var(--hi); opacity: 0.7 }
+input[type='text'], input:not([type]), input[type='password'], select {
+  width: 100%;
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+  font: inherit;
+  outline: 0;
+}
+input:focus, select:focus { border-color: var(--dash); box-shadow: 0 0 0 3px rgba(167, 123, 255, 0.18) }
+select option { background: #15042a }
+.bad-field { border-color: var(--bad) !important }
+
+.note { margin: 0 0 14px; color: var(--hi) }
+.note.small { font-size: 13px; opacity: 0.85 }
+
+.choices { display: grid; gap: 8px }
+.choices.row { grid-template-columns: repeat(4, 1fr) }
+.choices label, .perm {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid rgba(167, 123, 255, 0.2);
+  border-radius: 6px;
+  background: rgba(167, 123, 255, 0.04);
+  cursor: pointer;
+}
+.choices label:has(input:checked), .perm:has(input:checked) { border-color: var(--dash); background: var(--soft) }
+.perm { margin-bottom: 8px }
+.plans { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 8px }
+.plan {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+  font-size: 13.5px;
+  color: var(--hi);
+}
+.plan b { display: block; margin-bottom: 4px; font-size: 15px; color: var(--text) }
+.plan:has(input:checked) { border-color: var(--dash); background: var(--soft); box-shadow: 0 0 18px var(--soft) }
+@media (max-width: 620px) { .plans { grid-template-columns: 1fr } }
+.perm.risk:has(input:checked) { border-color: var(--warn); background: rgba(255, 181, 71, 0.1) }
+.perm.plain { margin-top: 14px }
+.perm.sub-perm { margin-left: 28px; font-size: 13.5px }
+.perm.disabled { opacity: 0.45; cursor: not-allowed }
+input[type='checkbox'], input[type='radio'] { margin: 4px 0 0; accent-color: var(--dash); flex: none }
+
+.error { min-height: 1.5em; margin: 6px 0 10px; color: var(--bad); text-align: center }
+.actions { text-align: center }
+.go {
+  min-width: 280px;
+  height: 50px;
+  border: 1px solid var(--dash);
+  border-radius: 8px;
+  background: var(--dash);
+  color: #120B2E;
+  font: 600 14px 'Segoe UI', system-ui, sans-serif;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 0 24px rgba(167, 123, 255, 0.35);
+}
+.go:disabled { opacity: 0.6; cursor: progress }
+
+.done { text-align: center; padding: 40px }
+.spinner {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 16px;
+  border: 3px solid var(--soft);
+  border-top-color: var(--dash);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg) } }
+
+.foot { margin-top: 24px; text-align: center; font-size: 13px }
+
+/* About page */
+.about h3 { margin: 18px 0 6px; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--dash) }
+.about h3:first-child { margin-top: 0 }
+.about p, .about li { color: var(--text) }
+.about ul { padding-left: 1.2em; margin: 0 }
+
+@media (max-width: 620px) {
+  .choices.row { grid-template-columns: 1fr 1fr }
+}

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'">
+  <title>About Vesper</title>
+  <link rel="icon" type="image/png" href="/vesper-star-32.png">
+  <link rel="stylesheet" href="setup.css">
+</head>
+<body>
+  <main class="wrap">
+    <header class="head">
+      <div class="mark">VESPER</div>
+      <p class="sub">About, credits and licences</p>
+    </header>
+
+    <section class="card about">
+      <h3>What Vesper is</h3>
+      <p>A voice assistant for Windows. On the free plan he thinks with Google's Gemini, using
+      your own free Gemini key; on the paid plan, with Anthropic's Claude, using your own
+      Anthropic API key. Vesper is an independent project. It is not made, endorsed or
+      supported by Anthropic, Google, Microsoft, Marvel or Disney.</p>
+
+      <h3>What leaves this PC</h3>
+      <ul>
+        <li>What you say or type to Vesper, and what his tools find, is sent to the company
+          behind your plan to be answered, under your own account: Google on the free plan
+          (<a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener">Gemini API terms</a> —
+          on the free tier Google may use it to improve its products, and people may review it),
+          Anthropic on the paid plan
+          (<a href="https://www.anthropic.com/legal/commercial-terms" target="_blank" rel="noopener">Anthropic's terms</a>).</li>
+        <li>While he listens for "Hey Vesper", your browser's speech recognition sends audio to
+          its maker (Google for Chrome, Microsoft for Edge).</li>
+        <li>The George voice is downloaded once from Hugging Face and then runs on this PC.</li>
+        <li>With the phone link on, your phone talks to this PC directly through your own
+          Tailscale network.</li>
+        <li>Nothing is sent to the people who made Vesper. Your settings, memory and reminders
+          stay in your own folder on this PC.</li>
+      </ul>
+
+      <h3>Licence</h3>
+      <p>Vesper is free software under the MIT licence. It began as
+      <a href="https://github.com/adewaskar/jarvis" target="_blank" rel="noopener">adewaskar/jarvis</a>
+      by Aditya Dewaskar, also MIT-licensed, and keeps that copyright notice.
+      <a href="/legal/license.txt">Read the licence</a>.</p>
+
+      <h3>Music</h3>
+      <p>"Mechanolith", heard while he works, is by Kevin MacLeod
+      (<a href="https://incompetech.com" target="_blank" rel="noopener">incompetech.com</a>), licensed under
+      <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">Creative Commons: By Attribution 4.0</a>.
+      The start-up and background sounds are Vesper's own.</p>
+
+      <h3>Voice and other parts</h3>
+      <p>The George voice is Kokoro-82M by hexgrad, under the Apache 2.0 licence, spoken with
+      kokoro-js and ONNX Runtime. Its pronunciation comes from eSpeak NG, under the GNU GPL v3
+      (<a href="https://github.com/espeak-ng/espeak-ng" target="_blank" rel="noopener">source code</a>),
+      and its image library includes libvips, under the GNU LGPL v3
+      (<a href="https://github.com/libvips/libvips" target="_blank" rel="noopener">source code</a>).
+      The globe, its rings and the sounds are Vesper's own. Vesper also includes Node.js, React,
+      three.js, MediaPipe and other open-source software, each under its own licence.
+      <a href="/legal/notices.txt">Read every third-party notice</a>, which includes the full GPL and LGPL texts.</p>
+      <p>Time zones come from your computer's own time-zone data; weather, when asked for, from
+      <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0).</p>
+    </section>
+
+    <footer class="foot">
+      <a href="index.html">Back to settings</a>
+    </footer>
+  </main>
+</body>
+</html>
